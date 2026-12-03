@@ -1,0 +1,21 @@
+From_Class,To_Class,Area_Ha
+Natural Vegetation,Bare / Excavated,792.35
+Bare / Excavated,Natural Vegetation,358.34
+Natural Vegetation,Water / Wetland,164.95
+Natural Vegetation,Built-Up,133.05
+Natural Vegetation,Cropland,88.58
+Built-Up,Natural Vegetation,70.71
+Cropland,Natural Vegetation,54.07
+Built-Up,Bare / Excavated,40.71
+Water / Wetland,Natural Vegetation,32.73
+Bare / Excavated,Built-Up,24.97
+Cropland,Bare / Excavated,23.82
+Bare / Excavated,Cropland,19.89
+Cropland,Water / Wetland,19.84
+Water / Wetland,Bare / Excavated,15.51
+Water / Wetland,Built-Up,9.62
+Bare / Excavated,Water / Wetland,8.38
+Cropland,Built-Up,5.56
+Water / Wetland,Cropland,5.23
+Built-Up,Cropland,4.45
+Built-Up,Water / Wetland,2.96
