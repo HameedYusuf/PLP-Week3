@@ -1,0 +1,50 @@
+---
+title: "Peri-Urban Expansion and Buffer-Zone Pressures in Hadejia Wetlands National Park (Baturiya): A 5-Year Sentinel-2 Spatial Assessment (2019–2024)"
+author: "Yusuf Abdulhamid Idriss"
+date: "2026"
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    geometry: margin=2cm
+    fontsize: 10.5pt
+---
+
+## 1. Context & Urban-Ecological Problem
+
+Baturiya Wetland — recently elevated to Hadejia Wetlands National Park in Jigawa State, Nigeria — forms a critical Sudano-Sahelian wetland refugium within the Hadejia-Nguru floodplain. It is a Ramsar site (Site No. 1752, designated 30 April 2008, about 101,095 ha), spanning Kirikasamma, Auyo and Guri Local Government Areas, and is important for resident and migratory waterbirds, fisheries and floodplain agriculture.
+
+While the core wetland and its 500 m perimeter buffer are legally gazetted, rapid peri-urban expansion around nearby settlements (including Hadejia, Baturiya, and Kiri Kasamma) and growing demand for *fadama* farmland and construction materials place increasing pressure on the reserve boundary. From an urban and regional planning perspective, a core governance bottleneck lies in the disconnect between subnational development control (Jigawa State Urban Development Board) and protected-area enforcement.
+
+Firsthand pressures observed in Jigawa include reduced and less reliable flooding from upstream water use, drought and climate variability, habitat loss from farming expansion and fuelwood cutting, overuse of fishing and grazing, poaching and disturbance of waterbirds, invasive aquatic plants in some zones, and limited funding, staffing, enforcement and monitoring.
+
+## 2. Spatial Data & Reproducible R Workflow
+
+Using open-source spatial tools in **R** (`sf`, `terra`, `rstac`, `ranger`), cloud-free dry-season (January–March) Sentinel-2 Level-2A imagery (10 m resolution) was retrieved for **2019** and **2024** and masked to the 500 m statutory buffer ring (`EPSG:32632`, UTM Zone 32N). The buffer spans two Sentinel-2 tiles (32PPU in the west, 32PPV in the east), so the least-cloudy scene was taken per tile for each year and the two tiles were mosaicked — using a single tile per year left most of the ring blank. Five spectral indices (`NDVI`, `NDBI`, `UI`, `BSI`, and `MNDWI`) were combined with a supervised Random Forest classifier (300 trees) to map five land-cover classes and quantify 5-year land-cover transitions in hectares.
+
+The boundary is the authoritative Ramsar Sites Information Service shapefile for Site 1752 (WDPA 903105): 1 valid polygon, 117 vertices, area 101,094.7 ha, matching the official 101,095 ha. Training polygons were digitised in QGIS on the 2024 imagery with a high-resolution satellite basemap, covering all five classes (86,109 training pixels in total). All code is in `R/01_fetch_sentinel2.R`, `R/02_classify_change.R` and `R/03_plot_figures.R`.
+
+![Land-cover distribution (2024) and spatial encroachment hotspots (2019–2024) within the 500 m buffer zone of Baturiya Wetland.](../output/Figure1_Baturiya_Buffer_Assessment.png){width=95%}
+
+## 3. Key Spatial Findings (2019–2024)
+
+```{r}
+#| echo: false
+#| message: false
+tbl <- read.csv("../output/transition_table_2019_2024.csv")
+knitr::kable(head(tbl, 8), col.names = c("2019 Class", "2024 Class", "Area Converted (ha)"))
+```
+
+The 500 m buffer ring covers 7,638.7 ha. The classified area totals 7,836.4 ha in both years — slightly above the ring area because 10 m raster cells straddle the ring edge. Between 2019 and 2024, natural vegetation fell from 2,645.44 ha to 1,982.26 ha, a net loss of 663.18 ha (−25%). Bare / excavated land rose from 4,835.92 ha to 5,296.73 ha (+460.81 ha), built-up land rose from 140.75 ha to 195.12 ha (+54.37 ha, +39%), cropland rose from 131.97 ha to 146.83 ha (+14.86 ha), and water / wetland rose from 82.39 ha to 215.43 ha (+133.04 ha).
+
+The largest single transition was natural vegetation to bare / excavated land, at 792.35 ha, partly offset by 358.34 ha moving the other way, from bare to vegetation. The next largest were natural vegetation to water / wetland (164.95 ha), natural vegetation to built-up land (133.05 ha) and natural vegetation to cropland (88.58 ha). Together, vegetation lost 1,178.93 ha gross to bare, water, built-up and cropland, while 515.85 ha moved back into vegetation from bare, built-up, cropland and water. Encroachment hotspots cluster along the northern and eastern edges of the ring, near settlement edges, and in the south-west — see Figure 1, Panel B.
+
+Violation polygons exported as GeoPackages (minimum sizes: new built-up ≥300 m², new cropland ≥500 m², new bare ≥300 m²) total 632 new built-up polygons, 233 new farm polygons, and 2,205 new bare / excavated polygons. These are polygon counts, not areas, and the bare count in particular includes many small fragments — it should be read alongside the area totals above, not on its own.
+
+**Limitations to state honestly:** the Random Forest out-of-bag error was about 16.2%, so roughly one pixel in six is misclassified on the training data. The classification is trained on 2024 polygons and applied back to 2019, so 2019 accuracy is not directly validated. Dry-season imagery alone can confuse bare soil, harvested cropland and wetland margins, and the water / wetland increase from 82.39 ha to 215.43 ha should be treated with particular caution — part of the 164.95 ha vegetation-to-water transition is likely misclassification of wet vegetation margins rather than new open water. The Ramsar boundary is authoritative, but it is a protected-area boundary, not a surveyed beacon line, and should be verified against gazetted beacon coordinates before use in enforcement.
+
+## 4. Planning Implications & Open Research Questions
+
+Sharing georeferenced violation polygons (`GeoPackage`) directly with state urban planning boards and park rangers enables targeted development control and boundary beacon verification. However, static change-detection maps only identify where disturbance has occurred — they cannot tell resource managers which zones to prioritise first when enforcement budgets are constrained, local communities rely on floodplain livelihoods, future Sahelian rainfall is uncertain under IPCC AR6 scenarios, and satellite classifications carry classification uncertainty.
+
+Addressing these trade-offs requires formal Multi-Criteria Decision Analysis (MCDA) frameworks that explicitly propagate climate, ecological, and stakeholder preference uncertainty. That is the research direction this technical note is designed to support: a stochastic MCDA and interactive uncertainty-visualisation framework, validated in the UK regulatory context and designed to handle data sparsity and stakeholder preference conflict, so it can be adapted to high-vulnerability landscapes in Nigeria and the wider Global South.
