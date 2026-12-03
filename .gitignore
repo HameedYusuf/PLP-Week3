@@ -1,0 +1,16 @@
+# Large generated rasters - do not commit to GitHub
+output/*.tif
+output/*.tif.aux.xml
+# Keep the small outputs: maps, tables, GeoPackages
+!output/Figure1_Baturiya_Buffer_Assessment.png
+# R
+.Rhistory
+.RData
+.Rproj.user/
+# Quarto
+report/*_files/
+# Keep the final PDF technical note on GitHub
+!report/baturiya_technical_note.pdf
+# OS
+.DS_Store
+Thumbs.db
